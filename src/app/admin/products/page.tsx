@@ -33,6 +33,7 @@ export default function AdminProducts() {
   const { data: products, isLoading } = useGetProducts();
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
+  const deleteProduct = useDeleteProduct();
 
   const [showAdd, setShowAdd] = useState(false);
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
