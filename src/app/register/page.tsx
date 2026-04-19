@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Package } from "lucide-react";
+import { FaGoogle } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -150,6 +151,25 @@ export default function Register() {
               {isPending ? "Đang tạo tài khoản..." : "Đăng ký"}
             </Button>
           </form>
+
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border/50"></div>
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">Hoặc</span>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full gap-2"
+            onClick={() => signIn("google", { callbackUrl: "/" })}
+          >
+            <FaGoogle className="h-4 w-4 text-red-500" />
+            Đăng ký bằng Google
+          </Button>
 
           <p className="text-center text-sm text-muted-foreground mt-6">
             Đã có tài khoản?{" "}
