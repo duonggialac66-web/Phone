@@ -22,6 +22,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import CartItemRow from "@/components/CartItemRow";
 
 export default function Cart() {
   const router = useRouter();
@@ -33,6 +34,8 @@ export default function Cart() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
+  const [loadingItems, setLoadingItems] = useState<Set<number>>(new Set());
+  const [isClearing, setIsClearing] = useState(false);
 
   const updateItem = useUpdateCartItem();
   const removeItem = useRemoveFromCart();
@@ -41,7 +44,7 @@ export default function Cart() {
 
   if (!user) {
     return (
-      <div className="min-h-screen pt-20 flex items-center justify-center">
+      <div className="min-h-screen pt-32 flex items-center justify-center">
         <div className="text-center glass rounded-2xl p-12 max-w-sm">
           <ShoppingCart className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
           <h2 className="text-xl font-semibold mb-2">Giỏ hàng</h2>
@@ -56,32 +59,69 @@ export default function Cart() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen pt-20 max-w-4xl mx-auto px-4 py-8">
+      <div className="min-h-screen pt-32 max-w-4xl mx-auto px-4 py-8">
         <Skeleton className="h-8 w-32 mb-6" />
         {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 rounded-xl mb-3" />)}
       </div>
     );
   }
 
-  const handleUpdateQty = (productId: number, quantity: number) => {
+  const handleUpdateQty = (productId: number, newQuantity: number) => {
+    if (newQuantity < 1) {
+      handleRemove(productId);
+      return;
+    }
+    setLoadingItems(prev => new Set(prev).add(productId));
     updateItem.mutate(
-      { productId, data: { quantity } },
-      { onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() }) }
+      { productId, data: { quantity: newQuantity } },
+      { 
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() }),
+        onSettled: () => setLoadingItems(prev => {
+          const next = new Set(prev);
+          next.delete(productId);
+          return next;
+        }),
+        onError: (err: any) => {
+          toast({
+            title: "Không thể cập nhật số lượng",
+            description: err?.response?.data?.message || "Đã có lỗi xảy ra. Có thể sản phẩm đã đạt giới hạn kho.",
+            variant: "destructive"
+          });
+        }
+      }
     );
   };
 
   const handleRemove = (productId: number) => {
+    setLoadingItems(prev => new Set(prev).add(productId));
     removeItem.mutate(
       { productId },
-      { onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() }) }
+      { 
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() });
+          toast({ title: "Đã xóa sản phẩm khỏi giỏ hàng" });
+        },
+        onSettled: () => setLoadingItems(prev => {
+          const next = new Set(prev);
+          next.delete(productId);
+          return next;
+        })
+      }
     );
   };
 
   const handleCheckout = () => {
-    if (!address.trim() || !phone.trim()) {
-      toast({ title: "Vui lòng nhập địa chỉ và số điện thoại", variant: "destructive" });
+    if (!address.trim()) {
+      toast({ title: "Thiếu thông tin", description: "Vui lòng nhập địa chỉ nhận hàng", variant: "destructive" });
       return;
     }
+    
+    const phoneRegex = /(84|0[3|5|7|8|9])+([0-9]{8})\b/;
+    if (!phoneRegex.test(phone.replace(/\s/g, ""))) {
+      toast({ title: "Số điện thoại không hợp lệ", description: "Vui lòng nhập số điện thoại Việt Nam hợp lệ", variant: "destructive" });
+      return;
+    }
+
     createOrder.mutate(
       { data: { shippingAddress: address, phone } },
       {
@@ -90,16 +130,15 @@ export default function Cart() {
           queryClient.invalidateQueries({ queryKey: getGetOrdersQueryKey() });
           setCheckoutOpen(false);
           toast({ 
-            title: "Đơn hàng đã được ghi nhận", 
-            description: "PHONΞ. sẽ sớm liên hệ xác nhận với bạn." 
+            title: "Đơn hàng đã được khởi tạo thành công", 
+            description: "Mã hóa hoàn tất. Bạn sẽ sớm nhận được liên hệ xác nhận." 
           });
           router.push("/orders");
         },
         onError: (error: any) => {
-          console.error("Checkout Error:", error);
           toast({ 
-            title: "Lỗi đặt hàng", 
-            description: error?.message || "Đã có lỗi xảy ra. Vui lòng thử lại sau.",
+            title: "Lỗi giao thức đơn hàng", 
+            description: error?.response?.data?.message || "Không thể khởi tạo đơn hàng. Vui lòng thử lại sau.",
             variant: "destructive" 
           });
         }
@@ -136,81 +175,30 @@ export default function Cart() {
             {/* Cart items */}
             <div className="space-y-6">
               {cart?.items.map((item) => (
-                <div
+                <CartItemRow
                   key={item.productId}
-                  className="glass-light rounded-[2rem] p-6 flex gap-6 items-center group hover:bg-white/[0.04] transition-all duration-700"
-                  data-testid={`cart-item-${item.productId}`}
-                >
-                  <div className="w-24 h-24 bg-white/[0.03] rounded-2xl overflow-hidden flex-shrink-0 relative">
-                    <img
-                      src={item.productImage}
-                      alt={item.productName}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-all duration-700"
-                      onError={(e) => {
-                        const t = e.target as HTMLImageElement;
-                        t.src = `https://placehold.co/80x80/1a2744/60a5fa?text=Phone`;
-                      }}
-                    />
-                  </div>
-                  
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-white/90 group-hover:text-white transition-colors truncate" data-testid={`text-cart-item-name-${item.productId}`}>
-                      {item.productName}
-                    </h3>
-                    <p className="text-white/40 text-[11px] font-bold mt-1 tracking-tighter" data-testid={`text-cart-item-price-${item.productId}`}>
-                      {item.price.toLocaleString("vi-VN")}₫
-                    </p>
-                    
-                    <div className="flex items-center gap-4 mt-4">
-                      <div className="flex items-center gap-1 bg-white/[0.02] rounded-full p-1 border border-white/5">
-                        <button
-                          onClick={() => handleUpdateQty(item.productId, item.quantity - 1)}
-                          className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 text-white/40 hover:text-white transition-all"
-                          data-testid={`button-decrease-${item.productId}`}
-                        >
-                          <Minus className="h-3 w-3" />
-                        </button>
-                        <span className="w-8 text-center font-bold text-xs" data-testid={`text-qty-${item.productId}`}>
-                          {item.quantity}
-                        </span>
-                        <button
-                          onClick={() => handleUpdateQty(item.productId, item.quantity + 1)}
-                          className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 text-white/40 hover:text-white transition-all"
-                          data-testid={`button-increase-${item.productId}`}
-                        >
-                          <Plus className="h-3 w-3" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col items-end gap-3 flex-shrink-0">
-                    <p className="font-bold text-lg text-white" data-testid={`text-subtotal-${item.productId}`}>
-                      {item.subtotal.toLocaleString("vi-VN")}₫
-                    </p>
-                    <button
-                      onClick={() => handleRemove(item.productId)}
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-white/20 hover:text-destructive hover:bg-destructive/10 transition-all"
-                      data-testid="button-remove"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
+                  item={item}
+                  isLoading={loadingItems.has(item.productId)}
+                  onUpdateQty={handleUpdateQty}
+                  onRemove={handleRemove}
+                />
               ))}
 
               <button
-                className="text-white/20 hover:text-white transition-all text-[9px] uppercase tracking-[0.3em] font-medium flex items-center gap-2 mt-4 ml-6"
+                className={`text-white/20 hover:text-white transition-all text-[9px] uppercase tracking-[0.3em] font-medium flex items-center gap-2 mt-4 ml-6 ${isClearing ? "animate-pulse pointer-events-none" : ""}`}
                 onClick={() => {
-                  if (confirm("Evict all items from bag?")) {
-                    clearCart.mutate(undefined, {
-                      onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() }),
-                    });
-                  }
+                  setIsClearing(true);
+                  clearCart.mutate(undefined, {
+                    onSuccess: () => {
+                      queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() });
+                      toast({ title: "Giỏ hàng đã được dọn sạch" });
+                    },
+                    onSettled: () => setIsClearing(false)
+                  });
                 }}
                 data-testid="button-clear-cart"
               >
-                Clear Bag protocol
+                {isClearing ? "Purging system..." : "Clear Bag protocol"}
               </button>
             </div>
 

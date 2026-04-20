@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { LayoutDashboard, Package, Users, ShoppingBag, TrendingUp, Clock } from "lucide-react";
+import { LayoutDashboard, Package, Users, ShoppingBag, TrendingUp, Clock, FileText, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -54,23 +54,29 @@ export default function Admin() {
   const statCards = stats ? [
     { label: "Tổng đơn hàng", value: stats.totalOrders, icon: ShoppingBag, color: "text-blue-400" },
     { label: "Doanh thu", value: `${stats.totalRevenue.toLocaleString("vi-VN")}đ`, icon: TrendingUp, color: "text-green-400" },
+    { label: "Bài viết", value: (stats as any).totalPosts ?? 0, icon: FileText, color: "text-blue-500" },
     { label: "Người dùng", value: stats.totalUsers, icon: Users, color: "text-purple-400" },
     { label: "Sản phẩm", value: stats.totalProducts, icon: Package, color: "text-orange-400" },
-    { label: "Chờ xử lý", value: stats.pendingOrders, icon: Clock, color: "text-yellow-400" },
   ] : [];
 
   return (
-    <div className="min-h-screen pt-20 pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen pt-32 pb-16">
+      <div className="max-w-7xl mx-auto px-6">
         <div className="mt-4 mb-8 flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold font-serif">Admin Dashboard</h1>
             <p className="text-muted-foreground">Quản lý cửa hàng của bạn</p>
           </div>
-          <Button onClick={() => router.push("/admin/products")} className="gap-2" data-testid="button-manage-products">
-            <Package className="h-4 w-4" />
-            Quản lý sản phẩm
-          </Button>
+          <div className="flex gap-3">
+            <Button onClick={() => router.push("/admin/posts")} variant="outline" className="gap-2" data-testid="button-manage-posts">
+              <FileText className="h-4 w-4" />
+              Quản lý Bài Viết 
+            </Button>
+            <Button onClick={() => router.push("/admin/products")} variant="ghost" className="gap-2" data-testid="button-manage-products">
+              <Package className="h-4 w-4" />
+              Quản Lí Sản phẩm
+            </Button>
+          </div>
         </div>
 
         {/* Stats */}

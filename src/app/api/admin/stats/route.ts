@@ -10,12 +10,12 @@ export async function GET() {
   if (!session?.user?.email) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
-    const user = await prisma.user.findUnique({ where: { email: session.user.email } });
-    if (!user || !user.isAdmin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (!(session?.user as any)?.isAdmin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     const totalOrders = await prisma.order.count();
     const totalUsers = await prisma.user.count();
     const totalProducts = await prisma.product.count();
+    const totalPosts = (prisma as any).post.count();
     const pendingOrders = await prisma.order.count({ where: { status: "pending" } });
     
     const orders = await prisma.order.findMany();
@@ -41,6 +41,7 @@ export async function GET() {
       totalRevenue,
       totalUsers,
       totalProducts,
+      totalPosts: await totalPosts,
       pendingOrders,
       recentOrders,
     });

@@ -153,6 +153,72 @@
   .flying-ghost-glow {
     filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.2)) blur(1px);
   }
+
+  /* 3D Perspective Utility */
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .shine-effect {
+    @apply absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-700 pointer-events-none;
+    background: linear-gradient(
+      105deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.4) 45%,
+      rgba(255, 255, 255, 0.5) 50%,
+      rgba(255, 255, 255, 0.4) 55%,
+      transparent 80%
+    );
+    z-index: 20;
+    transform: translateX(-100%);
+  }
+
+  .group:hover .shine-effect {
+    animation: shine 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  @keyframes shine {
+    from { transform: translateX(-100%) skewX(-15deg); }
+    to { transform: translateX(100%) skewX(-15deg); }
+  }
+
+  /* Border Beam Animation */
+  .border-beam {
+    @apply absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-700;
+    --beam-size: 100px;
+    --beam-duration: 3s;
+    --beam-color: rgba(255, 255, 255, 0.4);
+    
+    mask-image: linear-gradient(to bottom, black, transparent), linear-gradient(to right, black, transparent);
+    mask-composite: intersect;
+  }
+
+  .border-beam::after {
+    content: "";
+    @apply absolute inset-0 border border-white/20 rounded-[inherit];
+    mask-image: conic-gradient(
+      from var(--beam-angle, 0deg),
+      transparent 0deg,
+      var(--beam-color) 40deg,
+      transparent 80deg
+    );
+    animation: beam var(--beam-duration) linear infinite;
+  }
+
+  @property --beam-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  @keyframes beam {
+    from { --beam-angle: 0deg; }
+    to { --beam-angle: 360deg; }
+  }
+
+  .glass-modern {
+    @apply bg-white/[0.02] backdrop-blur-3xl border border-white/[0.05] shadow-2xl;
+  }
 }
 
 /* Minimalist Scrollbar */

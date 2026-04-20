@@ -27,10 +27,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (session?.user) {
       setUser({
-        id: parseInt((session.user as any).id, 10),
+        id: parseInt(session.user.id, 10),
         name: session.user.name || "",
         email: session.user.email || "",
-        isAdmin: (session.user as any).isAdmin || false,
+        isAdmin: session.user.isAdmin || false,
       });
     } else {
       setUser(null);

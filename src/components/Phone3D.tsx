@@ -27,15 +27,25 @@ function PhoneModel() {
 
   useFrame((state) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y += 0.005;
-      groupRef.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.3) * 0.08;
+      // Rotation
+      groupRef.current.rotation.y += 0.003;
+      
+      // Floating effect
+      const t = state.clock.getElapsedTime();
+      groupRef.current.position.y = Math.sin(t * 0.5) * 0.15;
+      groupRef.current.rotation.z = Math.sin(t * 0.4) * 0.05;
+      groupRef.current.rotation.x = Math.cos(t * 0.3) * 0.05;
     }
   });
 
   return (
     <group ref={groupRef}>
       <Center>
-        <primitive object={scene} scale={0.8} />
+        <primitive 
+          object={scene} 
+          scale={0.9} 
+          rotation={[0, -Math.PI / 8, 0]}
+        />
       </Center>
     </group>
   );
