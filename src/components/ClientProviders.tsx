@@ -6,6 +6,7 @@ import { useState, ReactNode } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { CartProvider } from "@/contexts/CartContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 
 export default function ClientProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -24,11 +25,13 @@ export default function ClientProviders({ children }: { children: ReactNode }) {
     <SessionProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <AuthProvider>
-            <CartProvider>
-              {children}
-            </CartProvider>
-          </AuthProvider>
+          <LanguageProvider>
+            <AuthProvider>
+              <CartProvider>
+                {children}
+              </CartProvider>
+            </AuthProvider>
+          </LanguageProvider>
         </TooltipProvider>
       </QueryClientProvider>
     </SessionProvider>

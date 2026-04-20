@@ -88,7 +88,7 @@ export default function Login() {
               <Input
                 id="email"
                 type="email"
-                placeholder="ban@email.com"
+                placeholder="[EMAIL_ADDRESS]"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -154,13 +154,6 @@ export default function Login() {
               Đăng ký ngay
             </Link>
           </p>
-
-          {/* Demo credentials */}
-          <div className="mt-8 glass rounded-xl p-4 text-xs text-muted-foreground">
-            <p className="font-medium text-foreground mb-2">Demo tài khoản:</p>
-            <p>Admin: admin@phonestore.vn / admin123</p>
-            <p>User: user@phonestore.vn / user123</p>
-          </div>
         </div>
       </div>
     </div>
