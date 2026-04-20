@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, Package } from "lucide-react";
+import { ShoppingCart, Trash2, Plus, Minus, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -89,85 +89,109 @@ export default function Cart() {
           queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() });
           queryClient.invalidateQueries({ queryKey: getGetOrdersQueryKey() });
           setCheckoutOpen(false);
-          toast({ title: "Đặt hàng thành công!", description: "Đơn hàng của bạn đang được xử lý." });
+          toast({ 
+            title: "Đơn hàng đã được ghi nhận", 
+            description: "PHONΞ. sẽ sớm liên hệ xác nhận với bạn." 
+          });
           router.push("/orders");
         },
+        onError: (error: any) => {
+          console.error("Checkout Error:", error);
+          toast({ 
+            title: "Lỗi đặt hàng", 
+            description: error?.message || "Đã có lỗi xảy ra. Vui lòng thử lại sau.",
+            variant: "destructive" 
+          });
+        }
       }
     );
   };
 
+
   const isEmpty = !cart || cart.items.length === 0;
 
   return (
-    <div className="min-h-screen pt-20 pb-16">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-bold font-serif mb-8 mt-4" data-testid="heading-cart">
-          Giỏ hàng ({cart?.itemCount ?? 0} sản phẩm)
-        </h1>
+    <div className="min-h-screen pt-32 pb-16 bg-background">
+      <div className="max-w-4xl mx-auto px-6">
+        <div className="mb-12">
+          <h1 className="text-4xl font-bold font-serif tracking-tight uppercase" data-testid="heading-cart">Giỏ hàng.</h1>
+          <p className="text-white/40 text-sm mt-2 font-light">Kiểm tra lại lựa chọn của bạn trước khi chốt đơn.</p>
+        </div>
 
         {isEmpty ? (
-          <div className="text-center glass rounded-2xl p-16">
-            <ShoppingCart className="h-20 w-20 text-muted-foreground mx-auto mb-6" />
-            <h2 className="text-xl font-semibold mb-2">Giỏ hàng trống</h2>
-            <p className="text-muted-foreground mb-6">Thêm sản phẩm vào giỏ hàng để đặt mua</p>
-            <Button onClick={() => router.push("/products")} className="gap-2" data-testid="button-go-shopping">
-              Mua sắm ngay <ArrowRight className="h-4 w-4" />
+          <div className="text-center py-24 glass rounded-[3rem] border-white/5">
+            <ShoppingCart className="h-16 w-16 text-white/10 mx-auto mb-8" />
+            <h2 className="text-2xl font-medium mb-2 tracking-tight text-white/90">Giỏ hàng của bạn đang trống.</h2>
+            <p className="text-white/30 text-sm font-light mb-10">Hãy chọn một kiệt tác để bắt đầu bộ sưu tập của bạn.</p>
+            <Button 
+              onClick={() => router.push("/products")} 
+              className="rounded-full px-10 h-14 bg-white text-black hover:bg-white/90 transition-all font-medium" 
+              data-testid="button-go-shopping"
+            >
+              Khám phá ngay
             </Button>
           </div>
         ) : (
-          <div className="grid lg:grid-cols-3 gap-8">
+          <div className="space-y-12">
             {/* Cart items */}
-            <div className="lg:col-span-2 space-y-3">
+            <div className="space-y-6">
               {cart?.items.map((item) => (
                 <div
                   key={item.productId}
-                  className="glass rounded-xl p-4 flex gap-4 items-center"
+                  className="glass-light rounded-[2rem] p-6 flex gap-6 items-center group hover:bg-white/[0.04] transition-all duration-700"
                   data-testid={`cart-item-${item.productId}`}
                 >
-                  <img
-                    src={item.productImage}
-                    alt={item.productName}
-                    className="w-20 h-20 object-cover rounded-lg flex-shrink-0"
-                    onError={(e) => {
-                      const t = e.target as HTMLImageElement;
-                      t.src = `https://placehold.co/80x80/1a2744/60a5fa?text=Phone`;
-                    }}
-                  />
+                  <div className="w-24 h-24 bg-white/[0.03] rounded-2xl overflow-hidden flex-shrink-0 relative">
+                    <img
+                      src={item.productImage}
+                      alt={item.productName}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-all duration-700"
+                      onError={(e) => {
+                        const t = e.target as HTMLImageElement;
+                        t.src = `https://placehold.co/80x80/1a2744/60a5fa?text=Phone`;
+                      }}
+                    />
+                  </div>
+                  
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-sm truncate" data-testid={`text-cart-item-name-${item.productId}`}>
+                    <h3 className="font-medium text-white/90 group-hover:text-white transition-colors truncate" data-testid={`text-cart-item-name-${item.productId}`}>
                       {item.productName}
                     </h3>
-                    <p className="text-primary font-semibold mt-1" data-testid={`text-cart-item-price-${item.productId}`}>
-                      {item.price.toLocaleString("vi-VN")}đ
+                    <p className="text-white/40 text-[11px] font-bold mt-1 tracking-tighter" data-testid={`text-cart-item-price-${item.productId}`}>
+                      {item.price.toLocaleString("vi-VN")}₫
                     </p>
-                    <div className="flex items-center gap-2 mt-2">
-                      <button
-                        onClick={() => handleUpdateQty(item.productId, item.quantity - 1)}
-                        className="w-7 h-7 glass rounded-lg flex items-center justify-center hover:bg-muted/50 transition-colors"
-                        data-testid={`button-decrease-${item.productId}`}
-                      >
-                        <Minus className="h-3 w-3" />
-                      </button>
-                      <span className="w-8 text-center font-medium text-sm" data-testid={`text-qty-${item.productId}`}>
-                        {item.quantity}
-                      </span>
-                      <button
-                        onClick={() => handleUpdateQty(item.productId, item.quantity + 1)}
-                        className="w-7 h-7 glass rounded-lg flex items-center justify-center hover:bg-muted/50 transition-colors"
-                        data-testid={`button-increase-${item.productId}`}
-                      >
-                        <Plus className="h-3 w-3" />
-                      </button>
+                    
+                    <div className="flex items-center gap-4 mt-4">
+                      <div className="flex items-center gap-1 bg-white/[0.02] rounded-full p-1 border border-white/5">
+                        <button
+                          onClick={() => handleUpdateQty(item.productId, item.quantity - 1)}
+                          className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 text-white/40 hover:text-white transition-all"
+                          data-testid={`button-decrease-${item.productId}`}
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="w-8 text-center font-bold text-xs" data-testid={`text-qty-${item.productId}`}>
+                          {item.quantity}
+                        </span>
+                        <button
+                          onClick={() => handleUpdateQty(item.productId, item.quantity + 1)}
+                          className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 text-white/40 hover:text-white transition-all"
+                          data-testid={`button-increase-${item.productId}`}
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                      </div>
                     </div>
                   </div>
-                  <div className="flex flex-col items-end gap-2 flex-shrink-0">
-                    <p className="font-bold text-sm" data-testid={`text-subtotal-${item.productId}`}>
-                      {item.subtotal.toLocaleString("vi-VN")}đ
+
+                  <div className="flex flex-col items-end gap-3 flex-shrink-0">
+                    <p className="font-bold text-lg text-white" data-testid={`text-subtotal-${item.productId}`}>
+                      {item.subtotal.toLocaleString("vi-VN")}₫
                     </p>
                     <button
                       onClick={() => handleRemove(item.productId)}
-                      className="text-muted-foreground hover:text-destructive transition-colors"
-                      data-testid={`button-remove-${item.productId}`}
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-white/20 hover:text-destructive hover:bg-destructive/10 transition-all"
+                      data-testid="button-remove"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -175,49 +199,52 @@ export default function Cart() {
                 </div>
               ))}
 
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-destructive hover:text-destructive"
+              <button
+                className="text-white/20 hover:text-white transition-all text-[9px] uppercase tracking-[0.3em] font-medium flex items-center gap-2 mt-4 ml-6"
                 onClick={() => {
-                  clearCart.mutate(undefined, {
-                    onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() }),
-                  });
+                  if (confirm("Evict all items from bag?")) {
+                    clearCart.mutate(undefined, {
+                      onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() }),
+                    });
+                  }
                 }}
                 data-testid="button-clear-cart"
               >
-                <Trash2 className="h-3 w-3 mr-2" />
-                Xóa giỏ hàng
-              </Button>
+                Clear Bag protocol
+              </button>
             </div>
 
             {/* Order summary */}
-            <div>
-              <div className="glass rounded-xl p-6 sticky top-24">
-                <h3 className="font-semibold mb-4">Tóm tắt đơn hàng</h3>
-                <div className="space-y-3 mb-4">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Tạm tính ({cart?.itemCount} sp)</span>
-                    <span>{cart?.total.toLocaleString("vi-VN")}đ</span>
+            <div className="pt-12 border-t border-white/5">
+              <div className="glass-light rounded-[3.5rem] p-12 lg:p-14 max-w-2xl mx-auto border-white/10 overflow-hidden isolate shadow-2xl relative">
+                <div className="ambient-glow -top-20 -right-20 w-64 h-64 bg-primary/20" />
+                
+                <h3 className="text-[11px] uppercase tracking-[0.5em] font-bold text-white/60 mb-14">Tóm tắt đơn hàng</h3>
+                <div className="space-y-8 mb-14">
+                  <div className="flex justify-between text-sm font-light">
+                    <span className="text-white/40">Số lượng sản phẩm</span>
+                    <span className="text-white/80 font-medium">{cart?.itemCount} units</span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Phí ship</span>
-                    <span className="text-green-400">Miễn phí</span>
+                  <div className="flex justify-between text-sm font-light">
+                    <span className="text-white/40">Dịch vụ vận chuyển</span>
+                    <span className="text-primary font-bold uppercase text-[10px] tracking-widest">Miễn phí</span>
                   </div>
-                  <div className="border-t border-border/50 pt-3 flex justify-between font-bold">
-                    <span>Tổng cộng</span>
-                    <span className="text-primary" data-testid="text-cart-total">
-                      {cart?.total.toLocaleString("vi-VN")}đ
-                    </span>
+                  <div className="pt-10 border-t border-white/10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div className="flex flex-col gap-2">
+                      <span className="text-white/40 text-[10px] uppercase tracking-widest leading-none">Tổng cộng thanh toán</span>
+                      <span className="text-5xl font-extrabold text-white tracking-tighter block" data-testid="text-cart-total">
+                        {cart?.total.toLocaleString("vi-VN")}₫
+                      </span>
+                    </div>
+                    <Button
+                      className="h-20 px-12 rounded-full bg-white text-black hover:bg-white/90 font-bold uppercase tracking-widest text-[12px] transition-all active:scale-95 shadow-xl shadow-primary/10"
+                      onClick={() => setCheckoutOpen(true)}
+                      data-testid="button-checkout"
+                    >
+                      Tiến hành đặt hàng
+                    </Button>
                   </div>
                 </div>
-                <Button
-                  className="w-full gap-2 glow-blue-sm"
-                  onClick={() => setCheckoutOpen(true)}
-                  data-testid="button-checkout"
-                >
-                  Đặt hàng <ArrowRight className="h-4 w-4" />
-                </Button>
               </div>
             </div>
           </div>
@@ -226,50 +253,52 @@ export default function Cart() {
 
       {/* Checkout dialog */}
       <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md !bg-[#050505] border-white/10 rounded-[3rem] p-12 overflow-hidden isolate">
+          <div className="ambient-glow -top-20 -left-20 w-64 h-64 bg-primary/5" />
+          
           <DialogHeader>
-            <DialogTitle>Thông tin giao hàng</DialogTitle>
+            <DialogTitle className="text-3xl font-bold font-serif tracking-tighter uppercase gradient-text">Checkout.</DialogTitle>
+            <p className="text-white/30 text-xs font-light mt-2">Secure terminal for order finalization.</p>
           </DialogHeader>
-          <div className="space-y-4 mt-4">
-            <div>
-              <Label htmlFor="address">Địa chỉ giao hàng</Label>
+          
+          <div className="space-y-8 mt-10">
+            <div className="space-y-3">
+              <Label htmlFor="address" className="text-[10px] uppercase tracking-[0.3em] text-white/40 ml-1">Shipping Matrix</Label>
               <Textarea
                 id="address"
-                placeholder="Số nhà, đường, quận, thành phố..."
+                placeholder="Designate receiving coordinates..."
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="mt-1"
+                className="bg-white/[0.03] border-white/10 rounded-2xl h-24 focus:ring-1 focus:ring-white/20 font-light text-sm p-4"
                 data-testid="input-shipping-address"
               />
             </div>
-            <div>
-              <Label htmlFor="phone">Số điện thoại</Label>
+            <div className="space-y-3">
+              <Label htmlFor="phone" className="text-[10px] uppercase tracking-[0.3em] text-white/40 ml-1">Comms Number</Label>
               <Input
                 id="phone"
-                placeholder="0912345678"
+                placeholder="+84 000 000 000"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="mt-1"
+                className="bg-white/[0.03] border-white/10 rounded-2xl h-14 focus:ring-1 focus:ring-white/20 font-light px-4"
                 data-testid="input-phone"
               />
             </div>
-            <div className="glass rounded-lg p-4">
-              <div className="flex justify-between font-bold">
-                <span>Tổng thanh toán</span>
-                <span className="text-primary">{cart?.total.toLocaleString("vi-VN")}đ</span>
-              </div>
+            
+            <div className="pt-6">
+              <Button
+                className="w-full h-16 rounded-full bg-white text-black hover:bg-white/90 font-bold uppercase tracking-widest text-[11px] transition-all"
+                onClick={handleCheckout}
+                disabled={createOrder.isPending}
+                data-testid="button-confirm-order"
+              >
+                {createOrder.isPending ? "Transmitting..." : "Initialize Order Protocol"}
+              </Button>
             </div>
-            <Button
-              className="w-full glow-blue-sm"
-              onClick={handleCheckout}
-              disabled={createOrder.isPending}
-              data-testid="button-confirm-order"
-            >
-              {createOrder.isPending ? "Đang xử lý..." : "Xác nhận đặt hàng"}
-            </Button>
           </div>
         </DialogContent>
       </Dialog>
+
     </div>
   );
 }

@@ -106,75 +106,50 @@ export default function Products() {
   );
 
   return (
-    <div className="min-h-screen pt-20 pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen pt-32 pb-16">
+      <div className="max-w-7xl mx-auto px-6">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold font-serif mb-2">Sản phẩm</h1>
-          <p className="text-muted-foreground">
-            {filteredProducts?.length ?? 0} sản phẩm được tìm thấy
+        <div className="mb-16">
+          <h1 className="text-4xl font-bold font-serif tracking-tight mb-2 uppercase">The Catalog.</h1>
+          <p className="text-white/40 text-sm font-light">
+            {filteredProducts?.length ?? 0} Masterpieces available
           </p>
         </div>
 
+
         {/* Search + Sort bar */}
-        <div className="flex gap-3 mb-8">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <div className="flex gap-4 mb-12">
+          <div className="relative flex-1 group">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/20 group-hover:text-white/60 transition-colors" />
             <Input
-              placeholder="Tìm kiếm sản phẩm..."
+              placeholder="Search by model or series..."
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              className="pl-10"
+              className="pl-12 h-14 bg-white/[0.03] border-white/5 rounded-2xl focus:ring-1 focus:ring-white/20 transition-all font-light"
               data-testid="input-search"
             />
-            {searchText && (
-              <button
-                onClick={() => setSearchText("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2"
-                data-testid="button-clear-search"
-              >
-                <X className="h-4 w-4 text-muted-foreground" />
-              </button>
-            )}
           </div>
 
           <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-[180px]" data-testid="select-sort">
-              <SelectValue placeholder="Sắp xếp" />
+            <SelectTrigger className="w-[200px] h-14 bg-white/[0.03] border-white/5 rounded-2xl font-light" data-testid="select-sort">
+              <SelectValue placeholder="Sort Collection" />
             </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="newest">Mới nhất</SelectItem>
-              <SelectItem value="price_asc">Giá tăng dần</SelectItem>
-              <SelectItem value="price_desc">Giá giảm dần</SelectItem>
-              <SelectItem value="popular">Phổ biến</SelectItem>
+            <SelectContent className="glass">
+              <SelectItem value="newest">Latest Releases</SelectItem>
+              <SelectItem value="price_asc">Price: Low to High</SelectItem>
+              <SelectItem value="price_desc">Price: High to Low</SelectItem>
+              <SelectItem value="popular">Popularity</SelectItem>
             </SelectContent>
           </Select>
-
-          {/* Mobile filter */}
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="outline" size="icon" className="lg:hidden" data-testid="button-mobile-filter">
-                <SlidersHorizontal className="h-4 w-4" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-72">
-              <SheetHeader>
-                <SheetTitle>Bộ lọc</SheetTitle>
-              </SheetHeader>
-              <div className="mt-6">
-                <FilterPanel />
-              </div>
-            </SheetContent>
-          </Sheet>
         </div>
 
-        <div className="flex gap-8">
+        <div className="flex gap-12">
           {/* Sidebar filter - desktop */}
-          <aside className="hidden lg:block w-64 flex-shrink-0">
-            <div className="glass rounded-xl p-6 sticky top-24">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-semibold">Bộ lọc</h3>
-                <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
+          <aside className="hidden lg:block w-72 flex-shrink-0">
+            <div className="glass-light rounded-[2rem] p-8 sticky top-28">
+              <div className="flex items-center justify-between mb-8">
+                <h3 className="text-xs uppercase tracking-[0.2em] font-medium text-white/60">Filters</h3>
+                <SlidersHorizontal className="h-3 w-3 text-white/30" />
               </div>
               <FilterPanel />
             </div>
@@ -183,30 +158,22 @@ export default function Products() {
           {/* Product grid */}
           <div className="flex-1">
             {isLoading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {[...Array(9)].map((_, i) => (
-                  <div key={i} className="glass rounded-xl overflow-hidden">
-                    <Skeleton className="aspect-square" />
-                    <div className="p-4 space-y-2">
-                      <Skeleton className="h-3 w-16" />
-                      <Skeleton className="h-4 w-full" />
-                      <Skeleton className="h-4 w-24" />
-                      <Skeleton className="h-9 w-full" />
-                    </div>
-                  </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-10">
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="glass-light rounded-[2rem] aspect-[3/4] animate-pulse" />
                 ))}
               </div>
             ) : filteredProducts?.length === 0 ? (
-              <div className="text-center py-20 glass rounded-xl">
-                <Search className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="font-semibold text-lg mb-2">Không tìm thấy sản phẩm</h3>
-                <p className="text-muted-foreground text-sm">Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm</p>
-                <Button variant="outline" onClick={clearFilters} className="mt-4" data-testid="button-reset-search">
-                  Xóa bộ lọc
+              <div className="text-center py-32 glass-light rounded-[3rem]">
+                <Search className="h-10 w-10 text-white/10 mx-auto mb-6" />
+                <h3 className="font-medium text-lg mb-2">No masterpieces found.</h3>
+                <p className="text-white/30 text-sm font-light">Refine your search criteria or explore other brands.</p>
+                <Button variant="outline" onClick={clearFilters} className="mt-8 rounded-full px-8 text-xs uppercase tracking-widest" data-testid="button-reset-search">
+                  Clear All Filters
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-10">
                 {filteredProducts?.map((p) => <ProductCard key={p.id} product={p} />)}
               </div>
             )}
@@ -215,4 +182,6 @@ export default function Products() {
       </div>
     </div>
   );
+
 }
+

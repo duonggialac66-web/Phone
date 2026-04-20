@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import { Toaster } from "@/components/ui/toaster";
 import ClientProviders from "@/components/ClientProviders";
+import Script from "next/script";
 
 export const metadata: Metadata = {
   title: "PhoneStore - Điện thoại chính hãng",
@@ -27,6 +28,24 @@ export default function RootLayout({
             <Toaster />
           </div>
         </ClientProviders>
+
+        {/* Google Translate Integration */}
+        <Script id="google-translate-config" strategy="afterInteractive">
+          {`
+            function googleTranslateElementInit() {
+              new google.translate.TranslateElement({
+                pageLanguage: 'vi',
+                includedLanguages: 'en,vi',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+              }, 'google_translate_element');
+            }
+          `}
+        </Script>
+        <Script
+          src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
