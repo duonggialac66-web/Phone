@@ -27,6 +27,45 @@ interface Product {
   featured: boolean;
 }
 
+const cardVariants = {
+  initial: { y: 0 },
+  hover: { 
+    y: -12,
+    transition: { 
+      duration: 0.6, 
+      ease: [0.33, 1, 0.68, 1] as any, 
+      staggerChildren: 0.05
+    }
+  }
+};
+
+const imageVariants = {
+  initial: { scale: 1.05, y: 0 },
+  hover: { 
+    scale: 1.25, 
+    y: -8,
+    transition: { duration: 0.8, ease: "easeOut" as const }
+  }
+};
+
+const contentVariants = {
+  initial: { y: 0, opacity: 0.9 },
+  hover: { 
+    y: -5, 
+    opacity: 1,
+    transition: { duration: 0.6 }
+  }
+};
+
+const detailVariants = {
+  initial: { y: 10, opacity: 0 },
+  hover: { 
+    y: 0, 
+    opacity: 1,
+    transition: { duration: 0.5, ease: "easeOut" as const }
+  }
+};
+
 export default function ProductCard({ product }: { product: Product }) {
   const router = useRouter();
   const { user } = useAuth();
@@ -48,7 +87,6 @@ export default function ProductCard({ product }: { product: Product }) {
       return;
     }
 
-    // Calculate coordinates for flying animation
     const imgBounds = imgRef.current?.getBoundingClientRect();
     const cartTarget = document.getElementById("cart-icon-target")?.getBoundingClientRect();
 
@@ -79,83 +117,97 @@ export default function ProductCard({ product }: { product: Product }) {
 
   return (
     <>
-      <Link href={`/products/${product.id}`} data-testid={`card-product-${product.id}`} className="group block">
-      <div className="relative isolate">
-        {/* Hover Glow */}
-        <div className="absolute -inset-4 bg-primary/5 rounded-[2rem] blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 -z-10" />
+      <Link 
+        href={`/products/${product.id}`} 
+        data-testid={`card-product-${product.id}`} 
+        className="group block relative"
+      >
+      <motion.div 
+        variants={cardVariants}
+        initial="initial"
+        whileHover="hover"
+        className="relative isolate transition-all duration-700"
+      >
+        {/* Cinematic Backdrop Glow */}
+        <div className="absolute -inset-10 bg-primary/5 rounded-[3rem] blur-[120px] opacity-0 group-hover:opacity-100 transition-opacity duration-1000 -z-10" />
         
-        <div className="relative glass-light rounded-[2rem] overflow-hidden transition-all duration-700 group-hover:-translate-y-3 group-hover:bg-white/[0.04]">
+        <div className="relative glass-modern rounded-[2.5rem] overflow-hidden group-hover:shadow-[0_40px_80px_rgba(0,0,0,0.6)] group-hover:bg-white/[0.06] transition-all duration-700">
 
-        {/* Image */}
-        <div className="relative aspect-square bg-muted/50 overflow-hidden">
-          <img
+        {/* Border Beam Animation Element */}
+        <div className="border-beam rounded-[inherit]" />
+
+        {/* Shine Sweep Effect */}
+        <div className="shine-effect" />
+
+        {/* Image Container with Pop-out effect and Spotlight */}
+        <div className="relative aspect-square bg-[#050505] overflow-hidden flex items-center justify-center p-8">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(255,255,255,0.05)_0%,_transparent_70%)]" />
+          <motion.img
+            variants={imageVariants}
             ref={imgRef}
             src={product.imageUrl}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="w-full h-full object-contain grayscale-[0.2] group-hover:grayscale-0 transition-all duration-1000 z-10"
             onError={(e) => {
               const target = e.target as HTMLImageElement;
               target.src = `https://placehold.co/400x400/1a2744/60a5fa?text=${encodeURIComponent(product.brand)}`;
             }}
             data-testid={`img-product-${product.id}`}
           />
-          {discount && (
-            <Badge className="absolute top-2 left-2 bg-destructive text-white text-xs" data-testid={`badge-discount-${product.id}`}>
-              -{discount}%
-            </Badge>
-          )}
-          {product.featured && (
-            <Badge className="absolute top-2 right-2 bg-primary/90 text-white text-xs">
-              Nổi bật
-            </Badge>
-          )}
+          
+          {/* Overlays */}
+          {discount && <Badge className="absolute top-4 left-4 bg-white text-black font-bold px-3 py-1 text-[10px] rounded-full uppercase tracking-widest border-none">-{discount}%</Badge>}
+          {product.featured && <Badge className="absolute top-4 right-4 bg-primary/20 backdrop-blur-md text-primary font-bold px-3 py-1 text-[10px] rounded-full uppercase tracking-widest border border-primary/20">Elite</Badge>}
           {product.stock === 0 && (
-            <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-              <span className="text-white font-semibold text-sm">Hết hàng</span>
+            <div className="absolute inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center">
+              <span className="text-white/40 uppercase tracking-[0.3em] text-[10px] font-bold">Depleted</span>
             </div>
           )}
         </div>
 
-        {/* Info */}
-        <div className="p-6">
-          <p className="text-[10px] text-white/40 uppercase tracking-[0.2em] mb-2">{product.brand}</p>
-          <h3 className="font-medium text-white/90 text-sm leading-tight mb-4 group-hover:text-white transition-colors" data-testid={`text-product-name-${product.id}`}>
-            {product.name}
-          </h3>
-
-          {/* Price & Action */}
-          <div className="flex items-center justify-between">
-            <div className="flex flex-col">
-              <span className="font-bold text-white text-lg" data-testid={`text-price-${product.id}`}>
-                {product.price.toLocaleString("vi-VN")}₫
-              </span>
-              {product.originalPrice && (
-                <span className="text-[10px] text-white/30 line-through">
-                  {product.originalPrice.toLocaleString("vi-VN")}₫
-                </span>
-              )}
+        {/* Cinematic Info Reveal */}
+        <div className="p-8">
+          <motion.div variants={contentVariants} className="space-y-4">
+            <div className="flex flex-col gap-1">
+              <p className="text-[10px] text-white/30 uppercase tracking-[0.4em] font-medium leading-none">{product.brand}</p>
+              <h3 className="font-semibold text-white/90 text-sm tracking-tight leading-snug truncate" data-testid={`text-product-name-${product.id}`}>
+                {product.name}
+              </h3>
             </div>
-            
-            <Button
-              size="icon"
-              variant={isSuccess ? "default" : "secondary"}
-              className={`rounded-full w-10 h-10 transition-all duration-300 ${isSuccess ? "bg-green-500 hover:bg-green-600" : "glass hover:bg-white hover:text-black"}`}
-              onClick={handleAddToCart}
-              disabled={product.stock === 0 || addToCart.isPending || isSuccess}
-              data-testid={`button-add-to-cart-${product.id}`}
-            >
-              {addToCart.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : isSuccess ? (
-                <Check className="h-4 w-4" />
-              ) : (
-                <ShoppingCart className="h-4 w-4" />
-              )}
-            </Button>
-          </div>
+
+            <motion.div variants={detailVariants} className="flex items-center justify-between pt-2">
+              <div className="flex flex-col">
+                <span className="font-bold text-white text-base tracking-tighter" data-testid={`text-price-${product.id}`}>
+                  {product.price.toLocaleString("vi-VN")}₫
+                </span>
+                {product.originalPrice && (
+                  <span className="text-[9px] text-white/20 line-through tracking-wider">
+                    {product.originalPrice.toLocaleString("vi-VN")}₫
+                  </span>
+                )}
+              </div>
+              
+              <Button
+                size="icon"
+                variant={isSuccess ? "default" : "secondary"}
+                className={`rounded-full w-12 h-12 transition-all duration-500 hover:scale-110 active:scale-90 ${isSuccess ? "bg-green-500/20 text-green-400 border border-green-500/30" : "bg-white/[0.05] hover:bg-white text-white/40 hover:text-black border border-white/5"}`}
+                onClick={handleAddToCart}
+                disabled={product.stock === 0 || addToCart.isPending || isSuccess}
+                data-testid={`button-add-to-cart-${product.id}`}
+              >
+                {addToCart.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : isSuccess ? (
+                  <Check className="h-5 w-5" />
+                ) : (
+                  <ShoppingCart className="h-5 w-5" />
+                )}
+              </Button>
+            </motion.div>
+          </motion.div>
         </div>
       </div>
-    </div>
+      </motion.div>
       </Link>
 
       <AnimatePresence>
@@ -165,8 +217,8 @@ export default function ProductCard({ product }: { product: Product }) {
               position: "fixed",
               top: flyingItem.y,
               left: flyingItem.x,
-              width: imgRef.current?.offsetWidth || 100,
-              height: imgRef.current?.offsetHeight || 100,
+              width: 100,
+              height: 100,
               opacity: 0.8,
               zIndex: 9999,
               borderRadius: "1rem"
@@ -178,9 +230,10 @@ export default function ProductCard({ product }: { product: Product }) {
               height: 20,
               opacity: 0,
               borderRadius: "100%",
+              rotate: 360
             }}
             transition={{ 
-              duration: 0.8, 
+              duration: 1.2, 
               ease: [0.16, 1, 0.3, 1] 
             }}
             onAnimationComplete={() => setFlyingItem(null)}

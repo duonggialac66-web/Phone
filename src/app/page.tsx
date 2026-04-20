@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import ProductCard from "@/components/ProductCard";
 import Phone3DWrapper from "@/components/Phone3DWrapper";
+import FeaturedJournal from "@/components/FeaturedJournal";
 import { useGetFeaturedProducts, useGetProductStats } from "@workspace/api-client-react";
 
 export default function Home() {
@@ -66,10 +67,10 @@ export default function Home() {
           </div>
 
           {/* Cinematic 3D Showcase */}
-          <div className="relative w-full h-[600px] md:h-[800px] -mt-10 md:-mt-20 pointer-events-none">
+          <div className="relative w-full h-[500px] md:h-[700px] mt-10 md:mt-16 pointer-events-none">
             <Phone3DWrapper />
             {/* Stage reflection */}
-            <div className="absolute bottom-20 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-primary/20 blur-[100px] rounded-[100%] opacity-30" />
+            <div className="absolute bottom-10 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-primary/20 blur-[100px] rounded-[100%] opacity-30" />
           </div>
         </div>
       </section>
@@ -152,6 +153,10 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Featured Journal */}
+      <section className="py-32 bg-[#050505] relative">
+         <FeaturedJournal />
+      </section>
 
       {/* Footer */}
       <footer className="py-20 border-t border-white/5 pb-32">

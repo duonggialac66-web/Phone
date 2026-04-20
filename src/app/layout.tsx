@@ -7,8 +7,48 @@ import ClientProviders from "@/components/ClientProviders";
 import Script from "next/script";
 
 export const metadata: Metadata = {
-  title: "PhoneStore - Điện thoại chính hãng",
-  description: "Khám phá bộ sưu tập điện thoại cao cấp từ các thương hiệu hàng đầu thế giới.",
+  title: {
+    default: "PhoneStore - Hệ thống di động cao cấp",
+    template: "%s | PhoneStore"
+  },
+  description: "PhoneStore - Chuyên cung cấp các dòng điện thoại Apple, Samsung, Xiaomi chính hãng. Cam kết chất lượng, bảo hành 12 tháng, giao hàng hỏa tốc.",
+  keywords: ["điện thoại", "smartphone", "iphone chính hãng", "samsung galaxy", "điện thoại xách tay", "phonestore"],
+  authors: [{ name: "PhoneStore Team" }],
+  creator: "PhoneStore",
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    url: "https://phonestore-example.com",
+    siteName: "PhoneStore",
+    title: "PhoneStore - Hệ thống di động cao cấp",
+    description: "Khám phá bộ sưu tập điện thoại cao cấp từ các thương hiệu hàng đầu thế giới.",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "PhoneStore Hero Image",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PhoneStore - Hệ thống di động cao cấp",
+    description: "Khám phá bộ sưu tập điện thoại cao cấp từ các thương hiệu hàng đầu thế giới.",
+    images: ["/og-image.jpg"],
+    creator: "@phonestore",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function RootLayout({

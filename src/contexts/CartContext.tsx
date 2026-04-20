@@ -14,10 +14,9 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const { data: cart, isLoading } = useGetCart({
-    // @ts-ignore
     query: {
       enabled: !!user,
-    },
+    } as any,
   });
 
   return (
